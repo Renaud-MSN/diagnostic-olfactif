@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6D6C4B">
 <meta name="apple-mobile-web-app-title" content="Diagnostic MD">
 
 <style>
@@ -165,6 +166,50 @@ nav.steps { display:none !important; }
 .link-btn { background:none; border:0; color:var(--accent); text-decoration:underline; text-underline-offset:3px; font-size:15px; cursor:pointer; font-family:inherit; padding:6px; }
 .bottom-info #reset { margin:6px 0 16px; }
 .bottom-info > p.sub { margin:0 0 16px; font-size:14px; }
+
+/* ===== Harmonisation avec Diagnostic Beauté (habillage, navigation) ===== */
+:root { --t:#6D6C4B; --ink:#2b2a22; --muted:#7a786a; --line:#d9d5c4; --bg:#faf8f3; --accent:#6D6C4B; --soft:#efede4; --gold:#6D6C4B; --paper:#fff; }
+body { font-family:Georgia,"Times New Roman",serif; font-size:19px; line-height:1.5; background:var(--bg); color:var(--ink); }
+body::before { content:none !important; display:none !important; background:none !important; }
+#app, .screen { max-width:820px; padding:8px 20px 130px; }
+nav.tabs { display:none !important; }
+.brand { font-family:Georgia,"Times New Roman",serif; font-size:13px; letter-spacing:.25em; color:var(--t); text-transform:uppercase; font-weight:normal; margin:0 0 14px; }
+.sub { font-style:normal; font-size:16px; color:var(--muted); margin:0 0 18px; }
+fieldset.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; box-shadow:none; }
+legend { color:var(--t); font-weight:normal; letter-spacing:.06em; }
+fieldset.q legend { font-size:24px; color:var(--t); font-weight:normal; line-height:1.3; }
+label.opt { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:16px 18px; min-height:56px; box-shadow:none; position:relative; font-size:19px; }
+label.opt:hover { border-color:var(--line); }
+label.opt:has(input:checked) { border-color:var(--t); background:var(--soft); box-shadow:inset 0 0 0 1px var(--t); }
+label.opt > input, label.opt .fam-row > input { position:absolute; opacity:0; pointer-events:none; width:1px; height:1px; }
+label.opt.fam { border-radius:12px; padding:10px; }
+label.opt.fam .fam-img { border-radius:10px; }
+label.opt.fam .fam-nom { font-family:Georgia,"Times New Roman",serif; color:var(--t); }
+input[type=text], input[type=date], input[type=email], textarea, select { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:16px 18px; min-height:56px; font-family:inherit; font-size:19px; color:var(--ink); }
+textarea { min-height:0; }
+input:focus, textarea:focus, select:focus { outline:2px solid var(--t); outline-offset:1px; }
+button.primary, button.btn { background:var(--t); color:#fff; border-radius:12px; padding:15px 26px; min-height:54px; font-size:19px; letter-spacing:0; box-shadow:none; }
+button.primary:hover, button.btn:hover { background:#5a5940; }
+button.btn.ghost { background:#fff; color:var(--t); border:1.5px solid var(--t); box-shadow:none; }
+.btn-label { border-radius:12px; border:1.5px solid var(--t); color:var(--t); }
+.notice, .detail { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:none; }
+th { color:var(--t); }
+.portrait h2 { color:var(--t); }
+.trace-foot button { font-size:15px; color:var(--t); }
+details.rgpd summary { color:var(--t); }
+#f { display:flex; flex-direction:column; }
+.wiz-nav { display:contents; }
+.wiz-kicker { display:none; }
+.wiz-prog { order:-2; height:5px; background:var(--line); border-radius:3px; margin:8px 0 22px; }
+.wiz-prog span { background:var(--t); border-radius:3px; }
+.wiz-count { order:-1; font-size:14px; color:var(--muted); margin:0 0 10px; }
+.wiz-btns { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--bg); border-top:1px solid var(--line); padding:12px 20px calc(12px + env(safe-area-inset-bottom)); }
+.wiz-btns-in { max-width:820px; margin:0 auto; width:100%; display:flex; gap:12px; }
+.wiz-btns-in #wiz-next { margin-left:auto; }
+.wiz-btns button { min-width:0; }
+.wiz-end { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:none; }
+.wiz-end h2 { color:var(--t); }
+.link-btn { color:var(--t); }
 </style>
 </head>
 <body>
@@ -205,7 +250,7 @@ nav.steps { display:none !important; }
     <form id="f" autocomplete="off"></form>
     <div id="result" class="notice" hidden></div>
     <p class="sub" id="folder-label" style="margin:28px 0 0"></p>
-    <p class="trace-foot"><button type="button" id="tab-trace">Trace</button></p>
+    <p class="trace-foot"><button type="button" id="tab-trace">Trace des diagnostics</button></p>
   </section>
 
   <!-- Trace -->
@@ -1294,8 +1339,8 @@ function setupWizard(f){
   wizNav.id = "wiz-nav";
   wizNav.className = "wiz-nav";
   wizNav.innerHTML = '<div class="wiz-kicker"></div><div class="wiz-prog"><span></span></div><div class="wiz-count"></div>'
-    + '<div class="wiz-btns"><button type="button" class="btn ghost" id="wiz-prev">Précédent</button>'
-    + '<button type="button" class="primary btn" id="wiz-next">Suivant</button></div>';
+    + '<div class="wiz-btns"><div class="wiz-btns-in"><button type="button" class="btn ghost" id="wiz-prev">Retour</button>'
+    + '<button type="button" class="primary btn" id="wiz-next">Continuer</button></div></div>';
   f.appendChild(wizNav);
   if (navSteps) navSteps.hidden = true;
 
@@ -1340,12 +1385,12 @@ function setupWizard(f){
       }
       q(".wiz-kicker").textContent = s.kicker;
       q("#wiz-next").hidden = false;
-      q("#wiz-next").textContent = "Suivant";
+      q("#wiz-next").textContent = "Continuer";
     }
     q("#wiz-prev").hidden = (i === 0);
-    q(".wiz-count").textContent = isFinal ? "Dernière étape" : ("Question " + (i + 1) + " sur " + total);
+    q(".wiz-count").textContent = isFinal ? "Dernière étape" : (steps[i].kicker + " · " + (i + 1) + "/" + total);
     q(".wiz-prog span").style.width = Math.round(((i + 1) / (total + 1)) * 100) + "%";
-    if (trace) trace.hidden = !isFinal;
+    if (trace) trace.hidden = !(isFinal || i === 0);
     if (label) label.hidden = !isFinal;
     f.scrollIntoView({ block: "start" });
   }

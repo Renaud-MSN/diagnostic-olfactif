@@ -12,33 +12,29 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="accueil-manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6D6C4B">
 <meta name="apple-mobile-web-app-title" content="Diagnostic Olfactif">
 <meta name="description" content="Bienvenue chez Maison Diaphane. Un diagnostic olfactif pour découvrir votre profil.">
 <style>
-  :root { --ink:#1d1b19; --muted:#6b6660; --line:#dcd7cf; --bg:#faf8f5; --soft:#f1efeb; --accent:#1d1b19; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1d1b19; --ink:#faf8f5; --muted:#c9c2b8; --line:#3d3934; --soft:#2a2724; --accent:#faf8f5; } }
-  :root[data-theme="dark"] { --bg:#1d1b19; --ink:#faf8f5; --muted:#c9c2b8; --line:#3d3934; --soft:#2a2724; --accent:#faf8f5; }
+  :root { --t:#6D6C4B; --bg:#faf8f3; --tx:#2b2a22; --mu:#7a786a; --line:#d9d5c4; }
   * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--bg); color:var(--ink); }
-  body { font-family:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; line-height:1.6; font-size:17px; }
-  .wrap { max-width:720px; margin:0 auto; padding:0 16px; }
-  header { text-align:center; padding:36px 0 18px; }
-  .brand { font-size:14px; letter-spacing:.3em; text-transform:uppercase; margin:0; font-weight:500; }
-  .brand small { display:block; font-size:11px; letter-spacing:.2em; color:var(--muted); margin-top:4px; }
-  .brand-logo { display:block; width:min(230px,70%); height:auto; margin:0 auto; }
-  .brand-sub { text-align:center; margin:6px 0 0; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
-  .hero { width:min(336px,100%); height:auto; aspect-ratio:4/3; object-fit:cover; display:block; border-radius:4px; margin:18px auto 0; }
-  main { padding:32px 0 8px; text-align:center; }
-  h1 { font-family:Georgia, "Times New Roman", serif; font-weight:400; font-size:34px; line-height:1.2; margin:0 0 18px; }
-  .accroche { font-family:Georgia, "Times New Roman", serif; font-style:italic; font-size:21px; line-height:1.5; color:var(--ink); margin:0 auto 22px; max-width:560px; }
-  .texte { color:var(--muted); max-width:580px; margin:0 auto 14px; }
-  .btn { display:inline-block; margin:26px 0 12px; background:#6D6C4B; color:#fffaf2; text-decoration:none; padding:15px 26px; border-radius:6px; font-size:15px; letter-spacing:.04em; }
-  .btn:focus-visible { outline:2px solid #6D6C4B; outline-offset:3px; }
-  .petit { font-size:13px; color:var(--muted); margin:0 auto 36px; max-width:520px; }
-  .gallery { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:8px 0 40px; }
-  .gallery img { width:min(336px,100%); height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:4px; display:block; }
-  footer { border-top:1px solid var(--line); text-align:center; color:var(--muted); font-size:13px; padding:22px 0 36px; }
-  @media (max-width:600px) { h1 { font-size:28px; } .accroche { font-size:19px; } }
+  html, body { margin:0; background:var(--bg); color:var(--tx); }
+  body { font-family:Georgia,"Times New Roman",serif; font-size:19px; line-height:1.65; text-align:center; }
+  .wrap { max-width:720px; margin:0 auto; padding:22px 22px 40px; }
+  header { padding:0; }
+  .brand-logo { display:block; width:210px; max-width:60%; height:auto; margin:0 auto; }
+  .brand-sub { letter-spacing:.2em; text-transform:uppercase; font-size:13px; color:var(--t); margin:6px 0 18px; }
+  .hero, .gallery img { width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; display:block; border-radius:14px; margin:14px 0; }
+  main { padding:0; text-align:center; }
+  h1 { font-weight:normal; color:var(--t); font-size:32px; line-height:1.25; margin:22px 0 12px; }
+  .accroche { font-style:normal; font-size:19px; line-height:1.65; color:var(--tx); margin:0 0 14px; max-width:none; }
+  .texte { color:var(--tx); margin:0 0 14px; max-width:none; }
+  .btn { display:inline-block; margin:18px 0 8px; background:var(--t); color:#fff; text-decoration:none; padding:17px 34px; border-radius:12px; font-size:20px; letter-spacing:0; }
+  .btn:focus-visible { outline:2px solid var(--t); outline-offset:3px; }
+  .petit { font-size:14px; color:var(--mu); margin:0 0 14px; max-width:none; }
+  .gallery { display:block; margin:0; }
+  footer { margin-top:30px; font-size:14px; color:var(--mu); border-top:1px solid var(--line); padding-top:16px; text-align:center; }
+  @media (max-width:600px) { h1 { font-size:28px; } }
 </style>
 </head>
 <body>
