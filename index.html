@@ -210,6 +210,26 @@ details.rgpd summary { color:var(--t); }
 .wiz-end { background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:none; }
 .wiz-end h2 { color:var(--t); }
 .link-btn { color:var(--t); }
+
+/* Première page et identité, comme dans le Diagnostic Beauté */
+#app > img.logo, #app > p.brand { display:none; }
+#app.on-intro > img.logo { display:block; height:225px; width:auto; max-width:60%; margin:6px auto 12px; }
+#wiz-intro .intro-sub { text-align:center; font-size:16px; color:var(--muted); margin:0 0 18px; }
+.bloc-chk { border:1px solid var(--line); border-radius:12px; margin:0 0 16px; background:#fff; cursor:pointer; }
+.bloc-chk label { display:flex; gap:14px; align-items:flex-start; padding:16px 18px; cursor:pointer; margin:0; font-size:19px; }
+.bloc-chk input { width:26px; height:26px; flex:none; margin:2px 0 0; accent-color:var(--t); }
+.bloc-chk.sel { border-color:var(--t); background:var(--soft); box-shadow:inset 0 0 0 1px var(--t); }
+.bloc-chk .note { font-size:14px; color:var(--muted); }
+.err { color:#9a3b2e; font-size:15px; margin:6px 0; }
+.intro-go { display:block; width:100%; text-align:center; opacity:.4; }
+.intro-go.pret { opacity:1; }
+fieldset.ident { background:none; border:0; padding:0; box-shadow:none; }
+fieldset.ident legend { display:none; }
+fieldset.ident input[name=consent_mkt] { display:none !important; }
+.ident-t { font-weight:normal; color:var(--t); font-size:24px; margin:10px 0; }
+.ident p { margin:0 0 14px; }
+.ident p.sub { text-align:left; }
+.trace-foot { display:none !important; }
 </style>
 </head>
 <body>
@@ -747,13 +767,14 @@ function buildForm(){
   const f = $("#f");
   f.innerHTML = `
     <nav class="steps"><a href="#sec1">I · Vous</a><a href="#sec2">II · Parfum</a><a href="#sec3">III · Idéal</a></nav>
-    <fieldset class="card"><legend>Identité</legend>
-      <label>Nom<input type="text" name="nom" required></label>
-      <label>Prénom<input type="text" name="prenom" required></label>
-      <label>Date<input type="date" name="date" required value="${todayISO()}"></label>
-      <label>Adresse e-mail <span class="req">*</span><input type="email" name="mail" required autocomplete="email" placeholder="nom@domaine.fr"></label>
-      <label class="consent"><input type="checkbox" name="consent_mkt" value="oui"> ${esc(CONSENT_TEXTE)}</label>
-      <p class="sub">Facultatif et non coché par défaut. Votre diagnostic vous sera transmis dans tous les cas.</p>
+    <fieldset class="card ident"><legend>Identité</legend>
+      <h2 class="ident-t">Pour retrouver votre diagnostic</h2>
+      <p class="sub">Ces trois informations sont obligatoires pour continuer. Elles ne servent pas au conseil.</p>
+      <p><input type="text" name="prenom" required placeholder="Prénom" autocomplete="given-name"></p>
+      <p><input type="text" name="nom" required placeholder="Nom" autocomplete="family-name"></p>
+      <p><input type="email" name="mail" required autocomplete="email" inputmode="email" placeholder="Adresse e-mail"></p>
+      <input type="hidden" name="date" value="${todayISO()}">
+      <input type="checkbox" name="consent_mkt" value="oui">
     </fieldset>
     <fieldset id="sec1" class="card"><legend>I. Vous, votre vie, votre tempérament</legend>
       ${QUESTIONS_I.map(openField).join("")}
@@ -774,7 +795,7 @@ function buildForm(){
     </div>`;
 
   bindChecks(f);
-  $("#reset").onclick = () => { f.reset(); f.querySelector('[name=date]').value = todayISO(); $("#result").hidden = true; if (wiz) wiz.go(0); };
+  $("#reset").onclick = () => { f.reset(); f.querySelector('[name=date]').value = todayISO(); $("#result").hidden = true; if (wiz) wiz.go(-1); };
   setupWizard(f);
   f.onsubmit = onSubmit;
   const stepLinks = f.querySelectorAll("nav.steps a");
@@ -1362,21 +1383,53 @@ function setupWizard(f){
   if (info && sub) info.prepend(sub);
   if (actions) actions.remove();
 
+  // Première page : même écran que l'accueil du Diagnostic Beauté (consentements + Commencer)
+  const appEl = document.getElementById("app");
+  const oldIntro = f.querySelector("#wiz-intro");
+  if (oldIntro) oldIntro.remove();
+  const introBox = document.createElement("div");
+  introBox.id = "wiz-intro";
+  introBox.innerHTML = '<p class="intro-sub">Quelques questions pour comprendre vos goûts et dessiner votre profil olfactif. L’application ne recommande aucun parfum ni aucune marque.</p>'
+    + '<div class="bloc-chk" id="ib1"><label><input type="checkbox" id="ic1"><span>J’accepte que mes réponses soient enregistrées sur cet appareil pour établir mon diagnostic olfactif. <span class="note">(obligatoire)</span></span></label></div>'
+    + '<div class="bloc-chk" id="ib2"><label><input type="checkbox" id="ic2"><span>' + esc(CONSENT_TEXTE) + ' <span class="note">(facultatif, sans effet sur le diagnostic)</span></span></label></div>'
+    + '<p id="intro-err" class="err"></p>'
+    + '<button type="button" class="btn intro-go" id="intro-go">Commencer</button>';
+  f.appendChild(introBox);
+  const ic1 = introBox.querySelector("#ic1"), ic2 = introBox.querySelector("#ic2");
+  const majIntro = () => {
+    introBox.querySelector("#ib1").classList.toggle("sel", ic1.checked);
+    introBox.querySelector("#ib2").classList.toggle("sel", ic2.checked);
+    introBox.querySelector("#intro-go").classList.toggle("pret", ic1.checked);
+    introBox.querySelector("#intro-err").textContent = "";
+  };
+  ic1.onchange = majIntro; ic2.onchange = majIntro; majIntro();
+  f.addEventListener("reset", () => setTimeout(majIntro, 0));
+  introBox.querySelector("#intro-go").onclick = () => {
+    if (!ic1.checked){ introBox.querySelector("#intro-err").textContent = "Votre accord est nécessaire pour commencer."; return; }
+    const mk = f.querySelector("[name=consent_mkt]"); if (mk) mk.checked = ic2.checked;
+    apply(0);
+  };
+
   let i = 0;
   const q = sel => wizNav.querySelector(sel);
 
   function apply(n){
-    i = Math.max(0, Math.min(n, total));
+    i = Math.max(-1, Math.min(n, total));
     const isFinal = i === total;
+    const onIntro = i < 0;
+    introBox.hidden = !onIntro;
+    appEl.classList.toggle("on-intro", onIntro);
     // tout réafficher, puis masquer le superflu
     topKids.forEach(c => c.hidden = false);
     [card, ...secs].forEach(x => [...x.children].forEach(c => c.hidden = false));
     topKids.forEach(c => c.hidden = true);
     endBox.hidden = !isFinal;
-    wizNav.hidden = isFinal;
+    wizNav.hidden = isFinal || onIntro;
     if (isFinal){
       info.hidden = false;
       if (sub) sub.hidden = false;
+    } else if (onIntro) {
+      /* page d'accueil : rien d'autre à afficher */
     } else {
       const s = steps[i];
       s.top.hidden = false;
@@ -1387,10 +1440,12 @@ function setupWizard(f){
       q("#wiz-next").hidden = false;
       q("#wiz-next").textContent = "Continuer";
     }
-    q("#wiz-prev").hidden = (i === 0);
-    q(".wiz-count").textContent = isFinal ? "Dernière étape" : (steps[i].kicker + " · " + (i + 1) + "/" + total);
+    q("#wiz-prev").hidden = onIntro;
+    q(".wiz-prog").hidden = (i <= 0);
+    q(".wiz-count").hidden = (i <= 0);
+    q(".wiz-count").textContent = isFinal ? "Dernière étape" : onIntro ? "" : (steps[i].kicker + " · " + (i + 1) + "/" + total);
     q(".wiz-prog span").style.width = Math.round(((i + 1) / (total + 1)) * 100) + "%";
-    if (trace) trace.hidden = !(isFinal || i === 0);
+    if (trace) trace.hidden = !(isFinal || onIntro);
     if (label) label.hidden = !isFinal;
     f.scrollIntoView({ block: "start" });
   }
@@ -1409,10 +1464,10 @@ function setupWizard(f){
   q("#wiz-next").onclick = suivant;
   q("#wiz-prev").onclick = precedent;
   f.onkeydown = e => {
-    if (e.key === "Enter" && e.target.tagName === "INPUT" && i < total){ e.preventDefault(); suivant(); }
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox" && i >= 0 && i < total){ e.preventDefault(); suivant(); }
   };
   wiz = { go: apply };
-  apply(0);
+  apply(-1);
 }
 
 function boot(){
